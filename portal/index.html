@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LABI-JFCE — Metodologia de Desenvolvimento de Produtos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #0a0a0f;
+      --bg-surface: #111118;
+      --bg-card: #16161f;
+      --bg-card-hover: #1c1c28;
+      --gold-primary: #c9a84c;
+      --gold-light: #e8d48b;
+      --gold-dim: #8a7234;
+      --gold-glow: rgba(201, 168, 76, 0.15);
+      --text-primary: #e8e6e1;
+      --text-secondary: #9896a1;
+      --text-muted: #5c5a66;
+      --accent-red: #c44d4d;
+      --accent-green: #4d9c6d;
+      --accent-blue: #4d7cc4;
+      --accent-amber: #c4944d;
+      --border: rgba(201, 168, 76, 0.12);
+      --border-strong: rgba(201, 168, 76, 0.25);
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'DM Sans', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: var(--font-body);
+      font-weight: 400;
+      line-height: 1.6;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+    }
+
+    /* ── SELECTION ── */
+    ::selection {
+      background: var(--gold-primary);
+      color: var(--bg-deep);
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 3px; }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 800px;
+      height: 800px;
+      background: radial-gradient(circle, var(--gold-glow) 0%, transparent 70%);
+      pointer-events: none;
+      animation: pulse-glow 6s ease-in-out infinite;
+    }
+
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.1); }
+    }
+
+    .hero-geometric {
+      position: absolute;
+      border: 1px solid var(--border);
+      pointer-events: none;
+    }
+
+    .hero-geometric:nth-child(1) {
+      width: 300px; height: 300px;
+      top: 10%; left: 5%;
+      transform: rotate(45deg);
+      animation: float-geo 12s ease-in-out infinite;
+    }
+
+    .hero-geometric:nth-child(2) {
+      width: 200px; height: 200px;
+      bottom: 15%; right: 8%;
+      border-radius: 50%;
+      animation: float-geo 10s ease-in-out infinite reverse;
+    }
+
+    .hero-geometric:nth-child(3) {
+      width: 150px; height: 150px;
+      top: 20%; right: 15%;
+      clip-path: polygon(50% 0%, 100% 100%, 0% 100%);
+      animation: float-geo 14s ease-in-out infinite;
+    }
+
+    @keyframes float-geo {
+      0%, 100% { opacity: 0.3; transform: rotate(45deg) translateY(0); }
+      50% { opacity: 0.6; transform: rotate(50deg) translateY(-20px); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.4rem 1.2rem;
+      border: 1px solid var(--border-strong);
+      border-radius: 100px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 2rem;
+      animation: fade-in-up 1s var(--ease-out-expo) both;
+    }
+
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--gold-primary);
+      border-radius: 50%;
+      animation: blink 2s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 8vw, 7rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+      animation: fade-in-up 1s var(--ease-out-expo) 0.15s both;
+    }
+
+    .hero-title span {
+      display: block;
+      background: linear-gradient(135deg, var(--gold-primary), var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-subtitle {
+      font-family: var(--font-display);
+      font-size: clamp(1.1rem, 2.5vw, 1.6rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin: 1rem auto 2.5rem;
+      animation: fade-in-up 1s var(--ease-out-expo) 0.3s both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fade-in-up 1s var(--ease-out-expo) 0.45s both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.8rem 2rem;
+      font-family: var(--font-body);
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .btn-primary {
+      background: var(--gold-primary);
+      color: var(--bg-deep);
+    }
+
+    .btn-primary:hover {
+      background: var(--gold-light);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(201, 168, 76, 0.3);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--gold-primary);
+      border: 1px solid var(--border-strong);
+    }
+
+    .btn-outline:hover {
+      background: var(--gold-glow);
+      border-color: var(--gold-primary);
+      transform: translateY(-2px);
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      color: var(--text-muted);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      animation: fade-in-up 1s var(--ease-out-expo) 0.6s both;
+    }
+
+    .hero-scroll .line {
+      width: 1px;
+      height: 40px;
+      background: linear-gradient(to bottom, var(--gold-dim), transparent);
+      animation: scroll-line 2s ease-in-out infinite;
+    }
+
+    @keyframes scroll-line {
+      0%, 100% { transform: scaleY(1); opacity: 1; }
+      50% { transform: scaleY(0.5); opacity: 0.3; }
+    }
+
+    @keyframes fade-in-up {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTION BASE ── */
+    section {
+      padding: 6rem 2rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: 700;
+      line-height: 1.1;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .section-desc {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      max-width: 600px;
+      margin-bottom: 3rem;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    .divider hr {
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── PHILOSOPHY ── */
+    .philosophy-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .philosophy-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s var(--ease-out-expo);
+    }
+
+    .philosophy-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-4px);
+    }
+
+    .philosophy-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: var(--gold-primary);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.5s var(--ease-out-expo);
+    }
+
+    .philosophy-card:hover::before {
+      transform: scaleY(1);
+    }
+
+    .philosophy-icon {
+      font-size: 1.8rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .philosophy-card h3 {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .philosophy-card p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .philosophy-card .source {
+      display: inline-block;
+      margin-top: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--gold-dim);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    /* ── PIPELINE ── */
+    .pipeline-container {
+      position: relative;
+    }
+
+    .pipeline-line {
+      position: absolute;
+      left: 28px;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, var(--gold-primary), var(--gold-dim), transparent);
+    }
+
+    .pipeline-phase {
+      display: grid;
+      grid-template-columns: 56px 1fr;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .pipeline-phase:last-child { margin-bottom: 0; }
+
+    .pipeline-number {
+      width: 56px;
+      height: 56px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--gold-primary);
+      background: var(--bg-deep);
+      position: relative;
+      z-index: 1;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .pipeline-phase:hover .pipeline-number {
+      background: var(--gold-primary);
+      color: var(--bg-deep);
+      transform: scale(1.1);
+    }
+
+    .pipeline-content {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1.5rem 2rem;
+      transition: all 0.4s var(--ease-out-expo);
+    }
+
+    .pipeline-phase:hover .pipeline-content {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateX(8px);
+    }
+
+    .pipeline-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.5rem;
+    }
+
+    .pipeline-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .pipeline-badge-level {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.6rem;
+      border: 1px solid;
+    }
+
+    .pipeline-badge-level.all { color: var(--gold-primary); border-color: var(--gold-dim); }
+    .pipeline-badge-level.n2 { color: var(--accent-blue); border-color: rgba(77, 124, 196, 0.3); }
+    .pipeline-badge-level.n3 { color: var(--accent-red); border-color: rgba(196, 77, 77, 0.3); }
+
+    .pipeline-desc {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.75rem;
+    }
+
+    .pipeline-deliverables {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pipeline-tag {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(201, 168, 76, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .pipeline-agent {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.25rem 0.6rem;
+      background: rgba(77, 156, 109, 0.1);
+      border: 1px solid rgba(77, 156, 109, 0.2);
+      color: var(--accent-green);
+    }
+
+    /* ── COMPLEXITY CLASSIFIER ── */
+    .classifier-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+    }
+
+    @media (max-width: 768px) {
+      .classifier-grid { grid-template-columns: 1fr; }
+    }
+
+    .classifier-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.5s var(--ease-out-expo);
+    }
+
+    .classifier-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .classifier-card::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .classifier-card.level-1 { border-color: rgba(77, 156, 109, 0.2); }
+    .classifier-card.level-1:hover { border-color: rgba(77, 156, 109, 0.4); box-shadow: 0 12px 40px rgba(77, 156, 109, 0.1); }
+    .classifier-card.level-1::after { background: var(--accent-green); }
+
+    .classifier-card.level-2 { border-color: rgba(77, 124, 196, 0.2); }
+    .classifier-card.level-2:hover { border-color: rgba(77, 124, 196, 0.4); box-shadow: 0 12px 40px rgba(77, 124, 196, 0.1); }
+    .classifier-card.level-2::after { background: var(--accent-blue); }
+
+    .classifier-card.level-3 { border-color: rgba(196, 77, 77, 0.2); }
+    .classifier-card.level-3:hover { border-color: rgba(196, 77, 77, 0.4); box-shadow: 0 12px 40px rgba(196, 77, 77, 0.1); }
+    .classifier-card.level-3::after { background: var(--accent-red); }
+
+    .classifier-level {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 0.25rem;
+    }
+
+    .level-1 .classifier-level { color: var(--accent-green); }
+    .level-2 .classifier-level { color: var(--accent-blue); }
+    .level-3 .classifier-level { color: var(--accent-red); }
+
+    .classifier-name {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1rem;
+    }
+
+    .classifier-specs {
+      list-style: none;
+    }
+
+    .classifier-specs li {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .classifier-specs li:last-child { border-bottom: none; }
+
+    .classifier-specs .label { color: var(--text-muted); }
+    .classifier-specs .value {
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    /* ── AGENTS ── */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .agent-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      display: flex;
+      gap: 1rem;
+      transition: all 0.4s var(--ease-out-expo);
+      cursor: default;
+    }
+
+    .agent-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-3px);
+    }
+
+    .agent-avatar {
+      width: 48px;
+      height: 48px;
+      border: 2px solid;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      flex-shrink: 0;
+    }
+
+    .agent-avatar.cat-ideacao { border-color: var(--gold-primary); background: rgba(201, 168, 76, 0.08); }
+    .agent-avatar.cat-especificacao { border-color: var(--accent-green); background: rgba(77, 156, 109, 0.08); }
+    .agent-avatar.cat-qualidade { border-color: var(--accent-red); background: rgba(196, 77, 77, 0.08); }
+    .agent-avatar.cat-compliance { border-color: var(--accent-red); background: rgba(196, 77, 77, 0.08); }
+    .agent-avatar.cat-revisao { border-color: var(--accent-red); background: rgba(196, 77, 77, 0.08); }
+    .agent-avatar.cat-deploy { border-color: var(--accent-blue); background: rgba(77, 124, 196, 0.08); }
+
+    .agent-info { flex: 1; min-width: 0; }
+
+    .agent-name {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .agent-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin-bottom: 0.5rem;
+    }
+
+    .agent-meta {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .agent-meta-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.5rem;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .agent-meta-tag.model-opus { color: var(--gold-primary); border-color: var(--gold-dim); }
+    .agent-meta-tag.model-sonnet { color: var(--accent-blue); border-color: rgba(77, 124, 196, 0.3); }
+
+    /* ── SPRINT ── */
+    .sprint-timeline {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    @media (max-width: 768px) {
+      .sprint-timeline { grid-template-columns: 1fr; }
+    }
+
+    .sprint-day {
+      padding: 1.5rem;
+      border-right: 1px solid var(--border);
+      background: var(--bg-card);
+      transition: all 0.4s var(--ease-out-expo);
+      position: relative;
+    }
+
+    .sprint-day:last-child { border-right: none; }
+
+    .sprint-day:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .sprint-day::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: var(--gold-primary);
+      transform: scaleX(0);
+      transition: transform 0.4s var(--ease-out-expo);
+    }
+
+    .sprint-day:hover::before { transform: scaleX(1); }
+
+    .sprint-weekday {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .sprint-role {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .sprint-tasks {
+      list-style: none;
+    }
+
+    .sprint-tasks li {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      padding: 0.2rem 0;
+      padding-left: 0.8rem;
+      position: relative;
+    }
+
+    .sprint-tasks li::before {
+      content: '›';
+      position: absolute;
+      left: 0;
+      color: var(--gold-dim);
+    }
+
+    /* ── QUOTE ── */
+    .quote-section {
+      text-align: center;
+      padding: 5rem 2rem;
+      position: relative;
+    }
+
+    .quote-section::before {
+      content: '"';
+      font-family: var(--font-display);
+      font-size: 12rem;
+      color: var(--gold-glow);
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .quote-text {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-primary);
+      max-width: 700px;
+      margin: 0 auto 1rem;
+      position: relative;
+    }
+
+    .quote-author {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--gold-dim);
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 3rem 2rem;
+      text-align: center;
+    }
+
+    .footer-logo {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--gold-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-text {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+    }
+
+    .footer-links a:hover { color: var(--gold-primary); }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: all 0.8s var(--ease-out-expo);
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 600px) {
+      .pipeline-phase { grid-template-columns: 40px 1fr; gap: 1rem; }
+      .pipeline-number { width: 40px; height: 40px; font-size: 1rem; }
+      .agents-grid { grid-template-columns: 1fr; }
+      .philosophy-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ HERO ═══ -->
+  <header class="hero">
+    <div class="hero-geometric"></div>
+    <div class="hero-geometric"></div>
+    <div class="hero-geometric"></div>
+
+    <div class="hero-badge">Laboratório de Inovação — JFCE</div>
+
+    <h1 class="hero-title">
+      Metodologia de<br>
+      <span>Desenvolvimento</span>
+    </h1>
+
+    <p class="hero-subtitle">
+      Disciplina, não intuição. Testes, não esperança.<br>
+      Um framework para criar produtos que transformam o judiciário.
+    </p>
+
+    <div class="hero-cta">
+      <a href="#pipeline" class="btn btn-primary">Explorar Pipeline</a>
+      <a href="#agentes" class="btn btn-outline">Ver Agentes</a>
+    </div>
+
+    <div class="hero-scroll">
+      <span>Scroll</span>
+      <div class="line"></div>
+    </div>
+  </header>
+
+  <!-- ═══ FILOSOFIA ═══ -->
+  <section id="filosofia">
+    <div class="section-label reveal">Princípios Fundamentais</div>
+    <h2 class="section-title reveal reveal-delay-1">Filosofia Central</h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Baseado no Método Akita, adaptado para o contexto do judiciário federal e regulado pela CNJ 332/2020.
+    </p>
+
+    <div class="philosophy-grid">
+      <div class="philosophy-card reveal">
+        <span class="philosophy-icon">&#9878;</span>
+        <h3>Dev é Arquiteto, IA é Piloto</h3>
+        <p>Você define o destino e as rotas. A IA executa sob sua supervisão. Nunca o contrário.</p>
+        <span class="source">Método Akita</span>
+      </div>
+
+      <div class="philosophy-card reveal reveal-delay-1">
+        <span class="philosophy-icon">&#9681;</span>
+        <h3>Testes são Rede de Segurança</h3>
+        <p>Código sem teste é código que não funciona. TDD Red-Green-Refactor em cada feature, sem exceção.</p>
+        <span class="source">Método Akita + XP</span>
+      </div>
+
+      <div class="philosophy-card reveal reveal-delay-2">
+        <span class="philosophy-icon">&#9733;</span>
+        <h3>Aumentação, não Automação</h3>
+        <p>IA potencializa o humano. O magistrado decide, o servidor valida, o sistema auxilia.</p>
+        <span class="source">CNJ 332/2020</span>
+      </div>
+
+      <div class="philosophy-card reveal reveal-delay-3">
+        <span class="philosophy-icon">&#9638;</span>
+        <h3>Desapego do Código</h3>
+        <p>Não se apegue ao que a IA gerou. Se o teste falha, reescreva sem culpa. O teste é a verdade.</p>
+        <span class="source">Método Akita</span>
+      </div>
+
+      <div class="philosophy-card reveal reveal-delay-4">
+        <span class="philosophy-icon">&#9862;</span>
+        <h3>Filesystem-First</h3>
+        <p>Dados em hierarquia de diretórios. Contexto sob demanda. CLAUDE.md como memória persistente.</p>
+        <span class="source">Padrão Orquestrador</span>
+      </div>
+
+      <div class="philosophy-card reveal reveal-delay-4">
+        <span class="philosophy-icon">&#9881;</span>
+        <h3>Compliance by Design</h3>
+        <p>CNJ 332, LGPD e ética integrados desde a fase 1 — não como afterthought, mas como fundação.</p>
+        <span class="source">Governança LABI</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- ═══ CLASSIFICADOR ═══ -->
+  <section id="classificador">
+    <div class="section-label reveal">Classificador de Complexidade</div>
+    <h2 class="section-title reveal reveal-delay-1">Três Níveis de Rigor</h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Cada produto recebe uma classificação que define o rigor de cada fase do pipeline.
+    </p>
+
+    <div class="classifier-grid">
+      <div class="classifier-card level-1 reveal">
+        <div class="classifier-level">N1</div>
+        <div class="classifier-name">MVP / Validação</div>
+        <ul class="classifier-specs">
+          <li><span class="label">Propósito</span><span class="value">Validar ideia</span></li>
+          <li><span class="label">Cobertura TDD</span><span class="value">≥ 60%</span></li>
+          <li><span class="label">Compliance</span><span class="value">LGPD básica</span></li>
+          <li><span class="label">Supervisão</span><span class="value">Opcional</span></li>
+          <li><span class="label">Deploy</span><span class="value">Local / Staging</span></li>
+          <li><span class="label">Duração</span><span class="value">1-2 semanas</span></li>
+        </ul>
+      </div>
+
+      <div class="classifier-card level-2 reveal reveal-delay-1">
+        <div class="classifier-level">N2</div>
+        <div class="classifier-name">Produto Interno</div>
+        <ul class="classifier-specs">
+          <li><span class="label">Propósito</span><span class="value">Uso diário</span></li>
+          <li><span class="label">Cobertura TDD</span><span class="value">≥ 80%</span></li>
+          <li><span class="label">Compliance</span><span class="value">LGPD + CNJ 332</span></li>
+          <li><span class="label">Supervisão</span><span class="value">Por amostragem</span></li>
+          <li><span class="label">Deploy</span><span class="value">Docker + CI/CD</span></li>
+          <li><span class="label">Duração</span><span class="value">4-8 semanas</span></li>
+        </ul>
+      </div>
+
+      <div class="classifier-card level-3 reveal reveal-delay-2">
+        <div class="classifier-level">N3</div>
+        <div class="classifier-name">Sistema Crítico</div>
+        <ul class="classifier-specs">
+          <li><span class="label">Propósito</span><span class="value">Decisão judicial</span></li>
+          <li><span class="label">Cobertura TDD</span><span class="value">≥ 90%</span></li>
+          <li><span class="label">Compliance</span><span class="value">Total + Auditoria</span></li>
+          <li><span class="label">Supervisão</span><span class="value">Obrigatória 100%</span></li>
+          <li><span class="label">Deploy</span><span class="value">Infra judicial</span></li>
+          <li><span class="label">Duração</span><span class="value">12+ semanas</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- ═══ PIPELINE ═══ -->
+  <section id="pipeline">
+    <div class="section-label reveal">Pipeline de 9 Fases</div>
+    <h2 class="section-title reveal reveal-delay-1">Da Ideia ao Deploy</h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Cada fase produz artefatos verificáveis. O rigor se adapta ao nível de complexidade do produto.
+    </p>
+
+    <div class="pipeline-container">
+      <div class="pipeline-line"></div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">01</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Ideação & Discovery</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">Identificar o problema real, mapear público afetado e classificar complexidade. Entender antes de propor.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">descoberta.md</span>
+            <span class="pipeline-tag">classificação</span>
+            <span class="pipeline-agent">agent: descobridor-problemas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">02</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Especificação</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">PRD com requisitos verificáveis, critérios de aceite, arquitetura técnica com ADRs e modelo de dados.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">prd.md</span>
+            <span class="pipeline-tag">arquitetura.md</span>
+            <span class="pipeline-agent">agent: escritor-prd</span>
+            <span class="pipeline-agent">agent: arquiteto-solucao</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">03</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Fundação Técnica</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">AI Jail (Docker), monorepo, CLAUDE.md como memória do projeto, ferramentas de qualidade configuradas.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">CLAUDE.md</span>
+            <span class="pipeline-tag">Dockerfile</span>
+            <span class="pipeline-tag">docker-compose</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">04</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">TDD & Codificação</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">Testes primeiro, implementação depois. Ciclo Red-Green-Refactor. Pair programming com IA sob supervisão.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">testes/</span>
+            <span class="pipeline-tag">src/</span>
+            <span class="pipeline-agent">agent: guardiao-tdd</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">05</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Otimização</div>
+            <span class="pipeline-badge-level n2">N2+</span>
+          </div>
+          <p class="pipeline-desc">Refatoração guiada por métricas, auditoria de segurança OWASP, verificação LGPD em dados tratados.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">performance</span>
+            <span class="pipeline-tag">segurança</span>
+            <span class="pipeline-tag">LGPD</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">06</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Interface & UX</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">Dashboard, chatbot, CLI ou API — depende do produto. WCAG 2.1 AA obrigatório. Acessibilidade é requisito.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">frontend/</span>
+            <span class="pipeline-tag">WCAG 2.1</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">07</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Deploy & Entrega</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">CI/CD via GitHub Actions, artefatos Docker validados, estratégia de rollback definida.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">CI/CD</span>
+            <span class="pipeline-tag">rollback</span>
+            <span class="pipeline-agent">agent: preparador-deploy</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">08</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Validação & Feedback</div>
+            <span class="pipeline-badge-level all">Todos</span>
+          </div>
+          <p class="pipeline-desc">Testes internos, beta com servidores reais, coleta estruturada de feedback, ciclo de iteração.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">beta</span>
+            <span class="pipeline-tag">feedback</span>
+            <span class="pipeline-tag">métricas</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pipeline-phase reveal">
+        <div class="pipeline-number">09</div>
+        <div class="pipeline-content">
+          <div class="pipeline-header">
+            <div class="pipeline-title">Manutenção & Evolução</div>
+            <span class="pipeline-badge-level n2">N2+</span>
+          </div>
+          <p class="pipeline-desc">Sprints semanais com papéis fixos. Versionamento semântico. Critérios de aposentadoria do produto.</p>
+          <div class="pipeline-deliverables">
+            <span class="pipeline-tag">sprints</span>
+            <span class="pipeline-tag">changelog</span>
+            <span class="pipeline-tag">SemVer</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- ═══ AGENTES ═══ -->
+  <section id="agentes">
+    <div class="section-label reveal">Arquitetura de Agentes</div>
+    <h2 class="section-title reveal reveal-delay-1">Agentes Especializados</h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Cada agente é uma capacidade atômica reutilizável. O orquestrador coordena sem executar.
+    </p>
+
+    <div class="agents-grid">
+      <div class="agent-card reveal">
+        <div class="agent-avatar cat-ideacao">&#128270;</div>
+        <div class="agent-info">
+          <div class="agent-name">descobridor-problemas</div>
+          <div class="agent-desc">Identifica e estrutura problemas reais do judiciário a partir de relatos e observações</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-opus">opus</span>
+            <span class="agent-meta-tag">ideacao</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal reveal-delay-1">
+        <div class="agent-avatar cat-especificacao">&#128221;</div>
+        <div class="agent-info">
+          <div class="agent-name">escritor-prd</div>
+          <div class="agent-desc">Transforma relatórios de descoberta em PRDs completos com requisitos verificáveis</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-opus">opus</span>
+            <span class="agent-meta-tag">especificacao</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal reveal-delay-2">
+        <div class="agent-avatar cat-especificacao">&#128736;</div>
+        <div class="agent-info">
+          <div class="agent-name">arquiteto-solucao</div>
+          <div class="agent-desc">Projeta arquitetura técnica com stack, componentes, ADRs e plano de integração</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-opus">opus</span>
+            <span class="agent-meta-tag">especificacao</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal reveal-delay-3">
+        <div class="agent-avatar cat-qualidade">&#128737;</div>
+        <div class="agent-info">
+          <div class="agent-name">guardiao-tdd</div>
+          <div class="agent-desc">Garante disciplina Red-Green-Refactor, gerando testes antes da implementação</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-sonnet">sonnet</span>
+            <span class="agent-meta-tag">qualidade</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal">
+        <div class="agent-avatar cat-compliance">&#9878;</div>
+        <div class="agent-info">
+          <div class="agent-name">verificador-cnj</div>
+          <div class="agent-desc">Audita conformidade com CNJ 332/2020, LGPD e normas do judiciário federal</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-opus">opus</span>
+            <span class="agent-meta-tag">compliance</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal reveal-delay-1">
+        <div class="agent-avatar cat-revisao">&#128065;</div>
+        <div class="agent-info">
+          <div class="agent-name">revisor-codigo</div>
+          <div class="agent-desc">Code review com foco em código gerado por IA — detecta APIs fantasma e vulnerabilidades</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-sonnet">sonnet</span>
+            <span class="agent-meta-tag">revisao</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal reveal-delay-2">
+        <div class="agent-avatar cat-revisao">&#128520;</div>
+        <div class="agent-info">
+          <div class="agent-name">advogado-diabo</div>
+          <div class="agent-desc">Questiona decisões de design e arquitetura buscando falhas, riscos e pontos cegos</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-opus">opus</span>
+            <span class="agent-meta-tag">revisao</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="agent-card reveal reveal-delay-3">
+        <div class="agent-avatar cat-deploy">&#128640;</div>
+        <div class="agent-info">
+          <div class="agent-name">preparador-deploy</div>
+          <div class="agent-desc">Valida artefatos de deploy e executa checklist de pré-produção por nível</div>
+          <div class="agent-meta">
+            <span class="agent-meta-tag model-sonnet">sonnet</span>
+            <span class="agent-meta-tag">deploy</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="divider"><hr></div>
+
+  <!-- ═══ SPRINT ═══ -->
+  <section id="sprint">
+    <div class="section-label reveal">Modelo de Sprint Semanal</div>
+    <h2 class="section-title reveal reveal-delay-1">Ritmo de Trabalho</h2>
+    <p class="section-desc reveal reveal-delay-2">
+      Cada dia da semana tem um papel e foco definidos, inspirado em XP adaptado para IA.
+    </p>
+
+    <div class="sprint-timeline reveal">
+      <div class="sprint-day">
+        <div class="sprint-weekday">Segunda</div>
+        <div class="sprint-role">Product Owner</div>
+        <ul class="sprint-tasks">
+          <li>Priorizar backlog</li>
+          <li>Definir metas da sprint</li>
+          <li>Validar requisitos</li>
+        </ul>
+      </div>
+
+      <div class="sprint-day">
+        <div class="sprint-weekday">Terça</div>
+        <div class="sprint-role">QA & Testes</div>
+        <ul class="sprint-tasks">
+          <li>Escrever testes (TDD)</li>
+          <li>Validar cobertura</li>
+          <li>Testes de regressão</li>
+        </ul>
+      </div>
+
+      <div class="sprint-day">
+        <div class="sprint-weekday">Quarta</div>
+        <div class="sprint-role">Tech Lead</div>
+        <ul class="sprint-tasks">
+          <li>Code review</li>
+          <li>Decisões arquiteturais</li>
+          <li>Pair programming</li>
+        </ul>
+      </div>
+
+      <div class="sprint-day">
+        <div class="sprint-weekday">Quinta</div>
+        <div class="sprint-role">DevOps</div>
+        <ul class="sprint-tasks">
+          <li>CI/CD pipeline</li>
+          <li>Deploy staging</li>
+          <li>Monitoramento</li>
+        </ul>
+      </div>
+
+      <div class="sprint-day">
+        <div class="sprint-weekday">Sexta</div>
+        <div class="sprint-role">Retrospectiva</div>
+        <ul class="sprint-tasks">
+          <li>Review da sprint</li>
+          <li>Feedback coletivo</li>
+          <li>Ajustes no processo</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ QUOTE ═══ -->
+  <div class="quote-section reveal">
+    <p class="quote-text">Pipelines trocam flexibilidade por previsibilidade.</p>
+    <span class="quote-author">Filosofia LABI-JFCE</span>
+  </div>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <div class="footer-logo">LABI-JFCE</div>
+    <p class="footer-text">Laboratório de Inovação — Justiça Federal do Ceará</p>
+    <div class="footer-links">
+      <a href="#filosofia">Filosofia</a>
+      <a href="#classificador">Classificador</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#agentes">Agentes</a>
+      <a href="#sprint">Sprint</a>
+    </div>
+  </footer>
+
+  <!-- ═══ SCROLL REVEAL ═══ -->
+  <script>
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  </script>
+
+</body>
+</html>
